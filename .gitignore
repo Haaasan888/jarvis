@@ -1,0 +1,10 @@
+# 本机依赖与缓存（可重建：python3 -m venv .venv && .venv/bin/pip install edge-tts）
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+
+# 运行时产物（PID、日志、构建出的启动台 App）
+run/
+*.log
+*.app/

@@ -1,0 +1,16 @@
+{
+  "name": "J.A.R.V.I.S. 神经中枢",
+  "short_name": "Jarvis",
+  "description": "跑在自己 Mac 上的私人 AI 助理，从 iPad / iPhone 主屏幕一触打开",
+  "lang": "zh-CN",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#030914",
+  "theme_color": "#030914",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

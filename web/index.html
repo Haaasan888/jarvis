@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>J.A.R.V.I.S. // 神经中枢</title>
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#030914">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Jarvis">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body data-state="idle">
+  <canvas id="bg" aria-hidden="true"></canvas>
+  <div class="aurora" aria-hidden="true"></div>
+  <div class="grid-floor" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+  <div class="scan" aria-hidden="true"></div>
+
+  <div id="boot" class="boot" role="status" aria-live="polite">
+    <div class="boot-inner">
+      <div class="boot-mark">J.A.R.V.I.S.</div>
+      <div class="boot-sub">NEURAL COMMAND INTERFACE</div>
+      <pre id="boot-lines" class="boot-lines"></pre>
+    </div>
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-orb" aria-hidden="true"></span>
+      <div class="brand-text">
+        <span class="brand-name">J.A.R.V.I.S.</span>
+        <span class="brand-sub">NEURAL COMMAND INTERFACE</span>
+      </div>
+    </div>
+    <div class="topbar-mid">
+      <span class="chip chip-live"><i class="dot" aria-hidden="true"></i><span id="link-state">中枢在线</span></span>
+      <span class="chip" id="model-chip">MODEL —</span>
+      <span class="chip chip-quiet" id="provider-chip">LOCAL NODE · 127.0.0.1</span>
+    </div>
+    <div class="topbar-right">
+      <button class="toggle" id="toggle-speak" type="button" aria-pressed="true" title="贾维斯是否朗读回答">
+        <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+        <span class="toggle-label">语音播报</span>
+      </button>
+      <button class="toggle toggle-gold" id="toggle-shell" type="button" aria-pressed="false" title="允许贾维斯直接执行终端命令和快捷指令（危险命令仍会被拦截）">
+        <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+        <span class="toggle-label">终端授权</span>
+      </button>
+      <button class="icon-btn" id="btn-full" type="button" aria-label="切换全屏" title="全屏">⤢</button>
+    </div>
+  </header>
+
+  <main class="hud">
+    <aside class="col col-left">
+      <section class="panel telemetry" aria-labelledby="t-system">
+        <div class="panel-head"><h2 id="t-system">SYSTEM NODE</h2><span class="panel-tag" id="host-name">—</span></div>
+        <div class="metric">
+          <div class="metric-top"><span class="metric-name">CPU</span><span class="metric-val" id="cpu-val">—</span></div>
+          <div class="bar"><span class="bar-fill" id="cpu-bar"></span></div>
+          <canvas class="spark" id="cpu-spark" width="240" height="26" aria-hidden="true"></canvas>
+          <div class="metric-foot"><span id="cpu-cores">—</span><span id="load-avg">—</span></div>
+        </div>
+        <div class="metric">
+          <div class="metric-top"><span class="metric-name">MEMORY</span><span class="metric-val" id="mem-val">—</span></div>
+          <div class="bar"><span class="bar-fill" id="mem-bar"></span></div>
+          <canvas class="spark" id="mem-spark" width="240" height="26" aria-hidden="true"></canvas>
+          <div class="metric-foot"><span id="mem-used">—</span><span id="mem-total">—</span></div>
+        </div>
+        <div class="metric metric-last">
+          <div class="metric-top"><span class="metric-name">DISK</span><span class="metric-val" id="disk-val">—</span></div>
+          <div class="bar bar-gold"><span class="bar-fill" id="disk-bar"></span></div>
+          <div class="metric-foot"><span id="disk-free">—</span><span>POWER · <b id="batt-val">—</b></span></div>
+        </div>
+      </section>
+
+      <section class="panel env" aria-labelledby="t-env">
+        <div class="panel-head"><h2 id="t-env">LOCAL ENVIRONMENT</h2><span class="panel-tag">LIVE</span></div>
+        <div class="env-grid">
+          <div><span class="k">主机</span><span class="v" id="env-host">—</span></div>
+          <div><span class="k">已运行</span><span class="v" id="env-uptime">—</span></div>
+          <div class="env-weather" id="env-weather-box" title="点击设置天气城市（保存后 HUD 和对话都会使用）" role="button" tabindex="0">
+            <span class="k">天气 · 点击设置城市</span><span class="v" id="env-weather">定位中…</span>
+          </div>
+          <div><span class="k">体感 / 湿度</span><span class="v" id="env-weather2">—</span></div>
+          <div class="env-wide"><span class="k">未来三天</span><span class="v" id="env-forecast">—</span></div>
+          <div class="env-wide"><span class="k">朗读音色</span>
+            <select id="tts-voice" class="voice-select" aria-label="朗读音色"></select>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel tools" aria-labelledby="t-tools">
+        <div class="panel-head"><h2 id="t-tools">TOOL MATRIX</h2><span class="panel-tag" id="tool-count">0</span></div>
+        <div class="tool-grid" id="tool-grid"></div>
+      </section>
+    </aside>
+
+    <section class="col col-center">
+      <div class="core-stage" id="core-stage">
+        <canvas id="core" aria-hidden="true"></canvas>
+        <div class="core-frame" aria-hidden="true">
+          <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+          <div class="core-tl"><span>NEURAL CORE</span><b id="core-id">NODE-01</b></div>
+          <div class="core-tr"><span>SYNC</span><b id="core-sync">100.00%</b></div>
+          <div class="core-bl"><span>MEMORY CRYSTALS</span><b id="core-mem">0</b></div>
+          <div class="core-br"><span>LATENCY</span><b id="core-lat">—</b></div>
+        </div>
+        <div class="core-status" role="status"><span class="state-dot" id="state-dot"></span><span id="state-text">待命 · STANDBY</span></div>
+      </div>
+
+      <div class="transcript" id="transcript" aria-live="polite" aria-label="对话记录"></div>
+
+      <div class="trace" id="trace" aria-live="polite"></div>
+
+      <button id="replay-audio" class="replay-btn" type="button" hidden>▶ 点这里播放回答</button>
+
+      <form class="console" id="console" autocomplete="off">
+        <button class="mic-btn" id="mic-btn" type="button" aria-label="开始语音输入" aria-pressed="false" title="语音输入：点一下开始，说完停顿约 1 秒自动识别">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2Z" fill="currentColor"/></svg>
+        </button>
+        <div class="console-field">
+          <span class="prompt-mark" aria-hidden="true">›</span>
+          <input id="cmd" name="cmd" type="text" maxlength="1000" placeholder="向贾维斯下达指令… 例如：把音量调到 30，然后截个屏" aria-label="输入指令">
+          <span class="hint" aria-hidden="true">ENTER ↵</span>
+        </div>
+        <button class="send-btn" id="send-btn" type="submit">发送</button>
+      </form>
+    </section>
+
+    <aside class="col col-right">
+      <section class="clock" aria-label="当前时间">
+        <div class="clock-time" id="clock-time">00:00:00</div>
+        <div class="clock-row"><span id="clock-date">—</span><span id="clock-wd">—</span><span id="clock-tz">—</span></div>
+      </section>
+
+      <section class="panel globe-panel" aria-labelledby="t-globe">
+        <div class="panel-head"><h2 id="t-globe">GLOBAL LINK</h2><span class="panel-tag" id="globe-tag">ORBIT · 8 NODES</span></div>
+        <canvas id="globe" aria-hidden="true"></canvas>
+      </section>
+
+      <section class="panel memory" aria-labelledby="t-memory">
+        <div class="panel-head">
+          <h2 id="t-memory">MEMORY CRYSTALS</h2>
+          <button class="mini-btn" id="btn-reset" type="button" title="清空最近对话历史（长期记忆和笔记保留）">清空对话</button>
+        </div>
+        <div class="memory-cols"><span>长期记忆 · FACTS</span><span id="fact-count">0</span></div>
+        <ul class="mem-list" id="fact-list"></ul>
+        <div class="memory-cols"><span>笔记与提醒 · NOTES</span><span id="note-count">0</span></div>
+        <ul class="mem-list mem-list-dim" id="note-list"></ul>
+      </section>
+    </aside>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <audio id="tts-audio" preload="auto"></audio>
+  <script src="/js/core.js"></script>
+  <script src="/js/hud.js"></script>
+  <script src="/js/sphere.js"></script>
+  <script src="/js/globe.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
